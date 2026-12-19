@@ -20,7 +20,6 @@ jobs:
 
       - name: Unzip file zip di root repo
         run: |
-          # Cari file zip di root repo
           ZIP=$(ls ./*.zip 2>/dev/null | head -n1 || true)
           if [ -z "$ZIP" ]; then
             echo "Tidak ada file zip, langkah unzip dilewati"
@@ -30,14 +29,12 @@ jobs:
           rm -rf /tmp/ekstrak && mkdir /tmp/ekstrak
           unzip -q "$ZIP" -d /tmp/ekstrak
 
-          # Kalau isi zip cuma satu folder, masuk ke folder itu
           if [ "$(ls -A /tmp/ekstrak | wc -l)" -eq 1 ] && [ -d "/tmp/ekstrak/$(ls /tmp/ekstrak)" ]; then
             SRC="/tmp/ekstrak/$(ls /tmp/ekstrak)"
           else
             SRC=/tmp/ekstrak
           fi
 
-          # Folder .github dilewati karena GITHUB_TOKEN tidak boleh mengubah workflow
           rsync -a --exclude='.github' "$SRC"/ ./
           rm -f "$ZIP"
 
@@ -53,11 +50,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Pasang Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Pasang CMake dan NDK
-        run: sdkmanager "cmake;3.22.1" "ndk;27.0.12077973"
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;27.0.12077973"
 
       - name: Build APK release
         run: |
