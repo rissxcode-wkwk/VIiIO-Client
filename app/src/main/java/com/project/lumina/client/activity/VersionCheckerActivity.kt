@@ -199,9 +199,33 @@ class VersionCheckerActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Versi fork: tidak lagi memakai daftar putih (supportedVersions) dari server.
+     * Versi Minecraft dianggap kompatibel kalau angkanya >= minimumVersion.
+     * Kalau konfigurasi server gagal dimuat, pengecekan dilewati.
+     */
     private fun isCompatibleVersion(version: String?, config: VersionConfig): Boolean {
         if (version == null) return false
-        return config.supportedVersions.contains(version)
+        val minimum = config.minimumVersion
+        // Konfigurasi gagal dimuat atau minimumVersion tidak valid: izinkan
+        if (minimum == "-1" || minimum == "Dead API" || parseVersion(minimum).isEmpty()) return true
+        return compareVersions(version, minimum) >= 0
+    }
+
+    /** Ubah "1.26.71.1" menjadi [1, 26, 71, 1]; bagian non-angka diabaikan. */
+    private fun parseVersion(v: String): List<Int> =
+        v.split('.', '-', '_').mapNotNull { part -> part.takeWhile { it.isDigit() }.toIntOrNull() }
+
+    /** Bandingkan dua versi angka per segmen. Hasil negatif, nol, atau positif. */
+    private fun compareVersions(a: String, b: String): Int {
+        val pa = parseVersion(a)
+        val pb = parseVersion(b)
+        for (i in 0 until maxOf(pa.size, pb.size)) {
+            val x = pa.getOrElse(i) { 0 }
+            val y = pb.getOrElse(i) { 0 }
+            if (x != y) return x.compareTo(y)
+        }
+        return 0
     }
 
     private fun startMainActivity() {

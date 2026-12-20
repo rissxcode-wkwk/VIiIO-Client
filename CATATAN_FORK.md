@@ -29,3 +29,10 @@ dan entri baru di `Lunaris/src/main/cpp/ProtocolHelper.cpp`.
 - `app/google-services.json` adalah file placeholder (Firebase tidak aktif) supaya build bisa jalan tanpa akun Firebase asli.
 - Setelah push ke GitHub, buka tab Actions, jalankan "Build APK VlilO", lalu unduh APK dari Artifacts.
 - Kalau build gagal, log error-nya terlihat di tab Actions.
+
+## Pengecekan versi Minecraft
+
+`VersionCheckerActivity` tidak lagi memakai daftar putih `supportedVersions` dari server.
+Versi dianggap cocok kalau >= `minimumVersion` (default pesan: 1.26.0.2).
+Catatan: ini hanya melewati layar "Incompatible Minecraft Version". Codec protokol di aplikasi
+tetap sampai v898, jadi di dalam game versi yang jauh lebih baru bisa gagal tersambung.
